@@ -4,10 +4,14 @@
 /* global mqtt */
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 const test = local && new URLSearchParams(location.search).get('b');
-const BROKERS = test ? test.split(',') : [
-  'wss://broker.emqx.io:8084/mqtt',
-  'wss://broker.hivemq.com:8884/mqtt',
-  'wss://test.mosquitto.org:8081/mqtt',
+const BROKERS = test ? test.split(',').map((url) => ({ url })) : [
+  { url: 'wss://broker.emqx.io:8084/mqtt' },
+  { url: 'wss://broker.hivemq.com:8884/mqtt' },
+  { url: 'wss://test.mosquitto.org:8081/mqtt' },
+  // Порт 443: для мереж, де нестандартні порти закриті (робочий Wi-Fi тощо).
+  { url: 'wss://demo.tbmq.io:443/mqtt', opts: { username: 'demo' } },
+  // MQTT 3.1.1 не має терміну зберігання, тож тут нічого не лишаємо на сервері.
+  { url: 'wss://public.cloud.shiftr.io:443', v4: true, opts: { username: 'public', password: 'public' } },
 ];
 const TTL = 12 * 3600;
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -19,11 +23,13 @@ export async function connect(code, { onMessage, onStatus }) {
   const key = await crypto.subtle.importKey('raw', await sha('key:' + code), 'AES-GCM', false, ['encrypt', 'decrypt']);
   const up = () => clients.filter((c) => c.connected).length;
 
-  const clients = BROKERS.map((url) => {
+  const clients = BROKERS.map(({ url, v4, opts }) => {
     const c = mqtt.connect(url, {
-      protocolVersion: 5, clean: true, keepalive: 25, reconnectPeriod: 3000, connectTimeout: 10000,
+      protocolVersion: v4 ? 4 : 5, clean: true, keepalive: 25, reconnectPeriod: 3000, connectTimeout: 10000,
       clientId: 't2l1_' + crypto.randomUUID().slice(0, 18),
+      ...opts,
     });
+    c.v4 = v4;
     c.on('connect', () => c.subscribe(base + '/#', { qos: 1 }, () => onStatus(up(), true)));
     c.on('close', () => onStatus(up(), false));
     c.on('error', () => {});
@@ -50,8 +56,8 @@ export async function connect(code, { onMessage, onStatus }) {
       for (const c of clients) {
         if (!c.connected) continue; // після перепідключення стан надсилається заново
         c.publish(base + '/' + t, mqtt.Buffer ? mqtt.Buffer.from(buf) : buf, {
-          qos: retain ? 1 : 0, retain: !!retain,
-          properties: retain ? { messageExpiryInterval: TTL } : {},
+          qos: retain ? 1 : 0, retain: !!retain && !c.v4,
+          properties: retain && !c.v4 ? { messageExpiryInterval: TTL } : undefined,
         }, () => {});
       }
     },
