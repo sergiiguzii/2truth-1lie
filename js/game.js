@@ -6,7 +6,7 @@ export const newer = (a, b) => !b || a.rev > b.rev || (a.rev === b.rev && String
 const step = (g, by, patch) => ({ ...g, ...patch, rev: g.rev + 1, by });
 
 export const createGame = (host) => ({
-  rev: 1, by: host, host, phase: 'lobby', mode: 'lie', gn: 0,
+  rev: 1, by: host, host, phase: 'lobby', mode: 'truth', gn: 0,
   kicked: [], base: {}, players: [], order: [], cards: {}, results: {}, turn: 0,
 });
 

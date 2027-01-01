@@ -1,5 +1,5 @@
-import * as G from './game.js?v=3';
-import { connect } from './net.js?v=3';
+import * as G from './game.js?v=4';
+import { connect } from './net.js?v=4';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -167,13 +167,13 @@ const ranking = () => {
 
 const views = {
   home: () => ({ main: `
-    <h1>2 правди, 1 брехня</h1>
-    <div class="gap">${trace(0, 3)}${trace(0, 8)}${trace(1, 5, 64)}</div>
+    <h1>2 брехні, 1 правда</h1>
+    <div class="gap">${trace(1, 3, 48)}${trace(1, 8, 48)}${trace(0, 5)}</div>
     ${whoForm('Створити гру')}
     <h2 class="gap">Як грати</h2>
     <ol class="rules"><li>Створи гру й кинь друзям посилання. Грає від 2 до 10 людей.</li>
-    <li>Кожен пише про себе три твердження: два правдиві й одне вигадане.</li>
-    <li>Усі по черзі вгадують, де брехня.</li>
+    <li>Кожен пише про себе три твердження: два вигадані й одне правдиве.</li>
+    <li>Усі по черзі вгадують, де правда.</li>
     <li>Вгадуєш: +1 бал. Обманюєш когось: +1 бал за кожного.</li></ol>` }),
 
   load: () => ({ main: `<h2 class="gap">Шукаємо гру</h2>${trace(1, 4, 64)}<p class="gap soft">${up ? 'Чекаємо на відповідь від гравців.' : 'Підключаємось.'}</p>` }),
@@ -203,7 +203,7 @@ const views = {
       <p class="field">У грі ${list.length} з ${G.MAX}</p>
       ${people(list, (p) => lead && !isMe(p.id) ? `<button class="x" data-act="kick" data-v="${p.id}" aria-label="Прибрати: ${esc(p.name)}">✕</button>` : '',
     (p) => [p.id === leader() && 'ведучий', !online(p.id) && 'не на зв\'язку'].filter(Boolean).join(', '))}
-      ${lead ? `<fieldset class="gap"><legend>Що пише кожен</legend><div class="seg">${seg('lie')}${seg('truth')}</div></fieldset>`
+      ${lead ? `<fieldset class="gap"><legend>Що пише кожен</legend><div class="seg">${seg('truth')}${seg('lie')}</div></fieldset>`
     : `<p class="gap">Кожен пише: ${modeName(g.mode)}.</p>`}`,
     bar: lead ? `<button class="btn" data-act="start" ${list.length < G.MIN ? 'disabled' : ''}>${list.length < G.MIN ? 'Чекаємо ще хоча б одного' : 'Почати гру'}</button>`
       : `<p>Чекаємо, поки ${tag(leader() || g.host)} почне гру.</p>` };
@@ -322,7 +322,7 @@ const acts = {
   av() { av = pick(AV.filter((x) => x !== av)); store.set('av', av); $('.av').textContent = av; },
   async share() {
     if (!navigator.share) return copy();
-    try { await navigator.share({ title: '2 правди, 1 брехня', text: 'Заходь у гру', url: room }); } catch (e) { if (e.name !== 'AbortError') copy(); }
+    try { await navigator.share({ title: '2 брехні, 1 правда', text: 'Заходь у гру', url: room }); } catch (e) { if (e.name !== 'AbortError') copy(); }
   },
   copy,
   home() { location.href = location.pathname + location.search; },
