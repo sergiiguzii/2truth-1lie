@@ -1,5 +1,5 @@
-import * as G from './game.js';
-import { connect } from './net.js';
+import * as G from './game.js?v=3';
+import { connect } from './net.js?v=3';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

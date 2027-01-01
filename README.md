@@ -20,3 +20,5 @@
 Запустити локально: `python3 -m http.server` і відкрити http://localhost:8000.
 
 Сторонні файли: MQTT.js (MIT), qrcode-generator (MIT), шрифти Onest і Fira Sans Extra Condensed (OFL).
+
+Сайт публікується з гілки `gh-pages`. Після змін онови число `?v=` в `index.html` та `js/app.js` (щоб у гравців не лишився старий кеш) і запуш обидві гілки: `git push origin main main:gh-pages`.
